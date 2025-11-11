@@ -1,0 +1,78 @@
+# 🛳️ Jogo de Batalha Naval (Python)
+
+Projeto desenvolvido para a disciplina de Programação.
+
+## 🎮 Como jogar
+1. Execute no terminal:
+   ```bash
+   python batalha_naval.py
+
+import random
+
+# Tamanho do tabuleiro
+TAMANHO = 5
+
+# Cria o tabuleiro
+def criar_tabuleiro():
+    return [["~"] * TAMANHO for _ in range(TAMANHO)]
+
+# Mostra o tabuleiro
+def mostrar_tabuleiro(tabuleiro):
+    for linha in tabuleiro:
+        print(" ".join(linha))
+    print()
+
+# Coloca navios aleatórios
+def posicionar_navios(tabuleiro, qtd_navios=3):
+    for _ in range(qtd_navios):
+        while True:
+            x, y = random.randint(0, TAMANHO-1), random.randint(0, TAMANHO-1)
+            if tabuleiro[x][y] == "~":
+                tabuleiro[x][y] = "N"  # N de Navio
+                break
+
+# Verifica se o tiro acertou
+def atirar(tabuleiro, x, y):
+    if tabuleiro[x][y] == "N":
+        tabuleiro[x][y] = "X"
+        print("💥 Acertou um navio!")
+        return True
+    elif tabuleiro[x][y] == "~":
+        tabuleiro[x][y] = "O"
+        print("🌊 Água!")
+    else:
+        print("⚠️ Você já atirou aqui.")
+    return False
+
+# Jogo principal
+def jogar():
+    inimigo = criar_tabuleiro()
+    visivel = criar_tabuleiro()
+    posicionar_navios(inimigo)
+
+    acertos = 0
+    total_navios = 3
+
+    while acertos < total_navios:
+        mostrar_tabuleiro(visivel)
+        try:
+            x = int(input("Linha (0-4): "))
+            y = int(input("Coluna (0-4): "))
+            if x < 0 or y < 0 or x >= TAMANHO or y >= TAMANHO:
+                print("Coordenada inválida.")
+                continue
+        except ValueError:
+            print("Digite números válidos!")
+            continue
+
+        if atirar(inimigo, x, y):
+            visivel[x][y] = "X"
+            acertos += 1
+        else:
+            visivel[x][y] = "O"
+
+    print("\n🎉 Parabéns! Você destruiu todos os navios!")
+    mostrar_tabuleiro(inimigo)
+
+# Inicia o jogo
+jogar()
